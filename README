@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Topics">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11142a" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Pocket Topics</title>
+<style>
+  :root {
+    --bg: #eef1f7; --surface: #fff; --ink: #161c2d; --muted: #545c75; --line: #d3d8e6;
+    --accent: #3245d1; --on-accent: #fff; --ok: #126b42; --warn: #9a5200; --danger: #b3202e;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11142a; --surface: #1c2040; --ink: #eceefa; --muted: #a9afcd; --line: #353b66;
+      --accent: #93a1ff; --on-accent: #11142a; --ok: #62d6a0; --warn: #f2ad4e; --danger: #ff858f;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+    background: var(--bg); color: var(--ink);
+    font: 16px/1.45 -apple-system, system-ui, sans-serif;
+  }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 12px 16px 8px; }
+  h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.02em; }
+  #status { font-size: .875rem; color: var(--muted); }
+  #status::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .4em; border-radius: 50%; background: currentColor; }
+  #status[data-state="live"] { color: var(--ok); }
+  #status[data-state="off"] { color: var(--danger); }
+  nav { display: flex; flex: none; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; }
+  button, input, textarea { font: inherit; font-size: 16px; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+  button { min-height: 44px; padding: 0 14px; background: var(--surface); cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  button:disabled { opacity: .6; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  nav button { flex: none; border-radius: 22px; white-space: nowrap; }
+  nav button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+  input, textarea { width: 100%; min-height: 44px; padding: 10px 12px; background: var(--surface); }
+  ::placeholder { color: var(--muted); }
+  main { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px calc(12px + env(safe-area-inset-bottom)); }
+  label { display: block; margin-bottom: 6px; font-weight: 600; }
+  .hint { margin: 8px 0 14px; color: var(--muted); font-size: .9rem; }
+  .error { margin: 0 0 8px; color: var(--danger); font-size: .9rem; }
+  .error:empty { display: none; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  details { margin-top: 28px; }
+  summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+  details button { margin-top: 10px; }
+  .tools { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+  .tools button { background: transparent; font-size: .875rem; }
+  #empty { margin: 32px 0; text-align: center; color: var(--muted); }
+  code { display: block; margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .85rem; text-align: left; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  /* The left edge shows priority; high and urgent also say so in words. */
+  .msg { margin-bottom: 8px; padding: 10px 14px; background: var(--surface); border-left: 6px solid var(--accent); border-radius: 4px 16px 16px 4px; overflow-wrap: anywhere; }
+  .msg[data-priority="1"], .msg[data-priority="2"] { border-left-color: var(--line); }
+  .msg[data-priority="4"] { border-left-color: var(--warn); }
+  .msg[data-priority="5"] { border-left-color: var(--danger); }
+  .msg p { margin: 2px 0 6px; white-space: pre-wrap; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--muted); font-size: .8rem; }
+  .meta a { color: var(--accent); padding: 6px 0; }
+  .level-4 { color: var(--warn); font-weight: 600; }
+  .level-5 { color: var(--danger); font-weight: 600; }
+  #composer { flex: none; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
+  #composer input, #composer textarea { background: var(--bg); }
+  #composer input { margin-bottom: 8px; }
+  #composer .row { flex-wrap: nowrap; align-items: flex-end; }
+  #composer textarea { resize: none; max-height: 120px; }
+  /* While reading messages, the composer owns the bottom safe area. */
+  body.reading main { padding-bottom: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Pocket Topics</h1>
+  <span id="status" role="status" hidden></span>
+</header>
+<nav id="topics" aria-label="Your topics"></nav>
+
+<main id="main">
+  <section id="setup" hidden>
+    <form id="addForm" novalidate>
+      <label for="topicInput">Topic name</label>
+      <input id="topicInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="Type or paste a topic">
+      <p class="hint">On a public topic, anyone who knows the name can read and send messages. Pick one that is hard to guess.</p>
+      <p id="addError" class="error" role="alert"></p>
+      <div class="row">
+        <button class="primary">Subscribe</button>
+        <button type="button" id="randomBtn">Make a random name</button>
+      </div>
+    </form>
+    <p class="hint">This app shows messages while it is open. It does not send notifications when closed. It is an unofficial reader for ntfy.</p>
+    <details>
+      <summary>Use a different server</summary>
+      <form id="serverForm" novalidate>
+        <label for="serverInput">Server address</label>
+        <input id="serverInput" type="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <p id="serverNote" class="hint" role="status"></p>
+        <button>Save server</button>
+      </form>
+    </details>
+  </section>
+
+  <section id="feed" hidden>
+    <div class="tools">
+      <button type="button" id="copyBtn">Copy topic name</button>
+      <button type="button" id="removeBtn">Remove topic</button>
+    </div>
+    <div id="empty">No messages yet. Send one below, or run this on a computer:<code id="example"></code></div>
+    <ol id="list" aria-live="polite"></ol>
+  </section>
+</main>
+
+<form id="composer" hidden>
+  <input id="titleInput" aria-label="Title (optional)" placeholder="Title (optional)" maxlength="200">
+  <p id="sendError" class="error" role="alert"></p>
+  <div class="row">
+    <textarea id="messageInput" aria-label="Message" placeholder="Message" rows="1" maxlength="2000"></textarea>
+    <button class="primary" id="sendBtn">Send</button>
+  </div>
+</form>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TOPIC = /^[-_A-Za-z0-9]{1,64}$/;
+  const STORE = 'pocket-topics';
+  const state = { server: 'https://ntfy.sh', topics: [], current: null };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved) {
+      if (typeof saved.server === 'string') state.server = saved.server;
+      if (Array.isArray(saved.topics)) state.topics = saved.topics.filter((t) => TOPIC.test(t));
+      state.current = state.topics.includes(saved.current) ? saved.current : state.topics[0] || null;
+    }
+  } catch (e) { /* storage blocked or damaged: start empty */ }
+
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
+  const messages = new Map();
+  let adding = !state.current;
+  let source = null;
+  let retry = null;
+  let frame = null;
+
+  function setStatus(kind, text) {
+    const el = $('status');
+    el.dataset.state = kind;
+    el.textContent = text;
+    el.hidden = !text;
+  }
+
+  function connect() {
+    clearTimeout(retry);
+    if (source) source.close();
+    source = null;
+    if (!state.current) return setStatus('', '');
+    setStatus('wait', 'Connecting');
+    const es = new EventSource(`${state.server}/${state.current}/sse?since=all`);
+    source = es;
+    es.onopen = () => { if (es === source) setStatus('live', 'Live'); };
+    es.onmessage = (event) => {
+      if (es !== source) return;
+      try { receive(JSON.parse(event.data)); } catch (e) { /* ignore unreadable lines */ }
+    };
+    es.onerror = () => {
+      if (es !== source) return;
+      if (es.readyState === EventSource.CLOSED) {
+        setStatus('off', 'Can’t connect. Retrying soon');
+        retry = setTimeout(connect, 15000);
+      } else {
+        setStatus('wait', 'Reconnecting');
+      }
+    };
+  }
+
+  function receive(m) {
+    const key = m.sequence_id || m.id;
+    if (m.event === 'message_delete') messages.delete(key);
+    else if (m.event === 'message') messages.set(key, m);
+    else return;
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  function node(tag, text, className) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  }
+
+  function webLink(url, label) {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      const a = node('a', label);
+      a.href = parsed.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      return a;
+    } catch (e) { return null; }
+  }
+
+  // Message content comes from anyone who knows the topic, so it is only ever set as text.
+  function row(m) {
+    const li = node('li', '', 'msg');
+    const priority = m.priority || 3;
+    li.dataset.priority = priority;
+    if (m.title) li.append(node('strong', m.title));
+    li.append(node('p', m.message || ''));
+    const meta = node('div', '', 'meta');
+    const date = new Date(m.time * 1000);
+    const time = node('time', date.toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }));
+    time.dateTime = date.toISOString();
+    meta.append(time);
+    if (priority >= 4) meta.append(node('span', priority >= 5 ? 'Urgent' : 'High priority', `level-${priority >= 5 ? 5 : 4}`));
+    const links = [
+      m.click && webLink(m.click, 'Open link'),
+      m.attachment && webLink(m.attachment.url, `Open ${m.attachment.name || 'attachment'}`)
+    ].filter(Boolean);
+    meta.append(...links);
+    li.append(meta);
+    return li;
+  }
+
+  function render() {
+    frame = null;
+    const main = $('main');
+    const atEnd = main.scrollHeight - main.scrollTop - main.clientHeight < 80;
+    const items = [...messages.values()].sort((a, b) => a.time - b.time).slice(-200);
+    $('list').replaceChildren(...items.map(row));
+    $('empty').hidden = items.length > 0;
+    if (atEnd && !adding) main.scrollTop = main.scrollHeight;
+  }
+
+  function show() {
+    const nav = $('topics');
+    nav.replaceChildren(...state.topics.map((topic) => {
+      const b = node('button', topic);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(!adding && topic === state.current));
+      b.onclick = () => open(topic);
+      return b;
+    }));
+    if (state.topics.length) {
+      const add = node('button', 'Add topic');
+      add.type = 'button';
+      add.setAttribute('aria-pressed', String(adding));
+      add.onclick = () => { adding = true; show(); };
+      nav.append(add);
+    }
+    nav.hidden = !state.topics.length;
+    $('setup').hidden = !adding;
+    $('feed').hidden = adding;
+    $('composer').hidden = adding;
+    document.body.classList.toggle('reading', !adding);
+    $('serverInput').value = state.server;
+    if (state.current) {
+      const host = state.server.replace(/^https:\/\//, '');
+      $('example').textContent = `curl -d "Hello" ${host}/${state.current}`;
+    }
+  }
+
+  function clearMessages() {
+    messages.clear();
+    render();
+    $('sendError').textContent = '';
+  }
+
+  function open(topic) {
+    const changed = topic !== state.current;
+    if (!state.topics.includes(topic)) state.topics.push(topic);
+    state.current = topic;
+    adding = false;
+    save();
+    if (changed) {
+      clearMessages();
+      $('titleInput').value = '';
+      $('messageInput').value = '';
+    }
+    show();
+    render();
+    if (changed || !source) connect();
+  }
+
+  $('addForm').onsubmit = (event) => {
+    event.preventDefault();
+    const topic = $('topicInput').value.trim();
+    if (!TOPIC.test(topic)) {
+      $('addError').textContent = 'Use 1 to 64 letters, numbers, hyphens or underscores, with no spaces.';
+      return;
+    }
+    $('addError').textContent = '';
+    $('topicInput').value = '';
+    $('topicInput').blur();
+    open(topic);
+  };
+
+  $('randomBtn').onclick = () => {
+    const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const bytes = crypto.getRandomValues(new Uint8Array(20));
+    $('topicInput').value = 'my-' + Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('');
+    $('addError').textContent = '';
+  };
+
+  $('serverForm').onsubmit = (event) => {
+    event.preventDefault();
+    const note = $('serverNote');
+    let url;
+    try { url = new URL($('serverInput').value.trim()); } catch (e) { url = null; }
+    const allowed = url && (url.protocol === 'https:' || (url.protocol === 'http:' && location.protocol !== 'https:'));
+    if (!allowed) {
+      note.textContent = 'Not saved. Enter a full address that starts with https://';
+      return;
+    }
+    state.server = (url.origin + url.pathname).replace(/\/+$/, '');
+    save();
+    clearMessages();
+    show();
+    connect();
+    note.textContent = 'Server saved.';
+  };
+
+  $('copyBtn').onclick = async () => {
+    const button = $('copyBtn');
+    try {
+      await navigator.clipboard.writeText(state.current);
+      button.textContent = 'Copied';
+    } catch (e) {
+      button.textContent = 'Couldn’t copy';
+    }
+    setTimeout(() => { button.textContent = 'Copy topic name'; }, 2000);
+  };
+
+  $('removeBtn').onclick = () => {
+    if (!confirm(`Remove “${state.current}” from this app?`)) return;
+    state.topics = state.topics.filter((t) => t !== state.current);
+    state.current = state.topics[0] || null;
+    adding = !state.current;
+    save();
+    clearMessages();
+    show();
+    connect();
+  };
+
+  $('composer').onsubmit = async (event) => {
+    event.preventDefault();
+    const message = $('messageInput').value.trim();
+    if (!message) return;
+    const topic = state.current;
+    const payload = { topic, message };
+    const title = $('titleInput').value.trim();
+    if (title) payload.title = title;
+    const button = $('sendBtn');
+    button.disabled = true;
+    button.textContent = 'Sending';
+    $('sendError').textContent = '';
+    try {
+      // A plain string body keeps this a simple cross-origin request.
+      const response = await fetch(`${state.server}/`, { method: 'POST', body: JSON.stringify(payload) });
+      if (!response.ok) {
+        const reason = response.status === 429 ? 'The server is limiting how often you can send. Wait, then try again.'
+          : response.status === 401 || response.status === 403 ? 'This topic needs a login, which this app does not support.'
+          : `Not sent. The server returned error ${response.status}.`;
+        if (topic === state.current) $('sendError').textContent = reason;
+      } else if (topic === state.current) {
+        $('titleInput').value = '';
+        $('messageInput').value = '';
+      }
+    } catch (e) {
+      if (topic === state.current) $('sendError').textContent = 'Not sent. Check your connection and try again.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Send';
+    }
+  };
+
+  // iOS suspends background apps, so reconnect when the app comes back.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
+  window.addEventListener('online', connect);
+
+  show();
+  connect();
+})();
+</script>
+</body>
+</html>

@@ -14,13 +14,13 @@
 <style>
   :root {
     --bg: #eef1f7; --surface: #fff; --ink: #161c2d; --muted: #545c75; --line: #d3d8e6;
-    --accent: #3245d1; --on-accent: #fff; --ok: #126b42; --warn: #9a5200; --danger: #b3202e;
+    --accent: #3245d1; --on-accent: #fff; --new: #dfe4ff; --ok: #126b42; --warn: #9a5200; --danger: #b3202e;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg: #11142a; --surface: #1c2040; --ink: #eceefa; --muted: #a9afcd; --line: #353b66;
-      --accent: #93a1ff; --on-accent: #11142a; --ok: #62d6a0; --warn: #f2ad4e; --danger: #ff858f;
+      --accent: #93a1ff; --on-accent: #11142a; --new: #2b3270; --ok: #62d6a0; --warn: #f2ad4e; --danger: #ff858f;
     }
   }
   * { box-sizing: border-box; }
@@ -39,7 +39,7 @@
   #status[data-state="live"] { color: var(--ok); }
   #status[data-state="off"] { color: var(--danger); }
   nav { display: flex; flex: none; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; }
-  button, input, textarea { font: inherit; font-size: 16px; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
+  button, input, textarea, select { font: inherit; font-size: 16px; color: var(--ink); border: 1px solid var(--line); border-radius: 12px; }
   button { min-height: 44px; padding: 0 14px; background: var(--surface); cursor: pointer; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
   button:disabled { opacity: .6; }
@@ -60,7 +60,8 @@
   .tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
   #keyForm { margin-bottom: 20px; }
   .sealed { color: var(--ok); font-weight: 600; }
-  .tools button { background: transparent; font-size: .875rem; }
+  .tools button, .tools select { background: transparent; font-size: .875rem; }
+  .tools select { min-height: 44px; padding: 0 10px; }
   #empty { margin: 32px 0; text-align: center; color: var(--muted); }
   code { display: block; margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .85rem; text-align: left; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
   ol { margin: 0; padding: 0; list-style: none; }
@@ -70,6 +71,11 @@
   .msg[data-priority="4"] { border-left-color: var(--warn); }
   .msg[data-priority="5"] { border-left-color: var(--danger); }
   .msg p { margin: 2px 0 6px; white-space: pre-wrap; }
+  .msg.unread { background: var(--new); }
+  .new-label { color: var(--accent); font-weight: 700; }
+  .meta .read-btn { min-height: 36px; margin-left: auto; font-size: .8rem; }
+  .badge { display: inline-block; min-width: 1.6em; margin-left: 8px; padding: 0 6px; border-radius: 1em; background: var(--accent); color: var(--on-accent); font-size: .8rem; font-weight: 700; text-align: center; }
+  #unreadBar { position: sticky; top: -4px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding: 6px 0; background: var(--bg); font-weight: 600; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--muted); font-size: .8rem; }
   .meta a { color: var(--accent); padding: 6px 0; }
   .level-4 { color: var(--warn); font-weight: 600; }
@@ -116,6 +122,12 @@
 
   <section id="feed" hidden>
     <div class="tools">
+      <select id="limitSelect" aria-label="Number of messages shown">
+        <option value="10">Latest 10</option>
+        <option value="20">Latest 20</option>
+        <option value="50">Latest 50</option>
+        <option value="200">Latest 200</option>
+      </select>
       <button type="button" id="encryptBtn" aria-expanded="false" aria-controls="keyForm">Encryption: off</button>
       <button type="button" id="copyBtn">Copy topic name</button>
       <button type="button" id="removeBtn">Remove topic</button>
@@ -131,6 +143,10 @@
         <button type="button" id="keyOff">Turn off</button>
       </div>
     </form>
+    <div id="unreadBar" hidden>
+      <span id="unreadText"></span>
+      <button type="button" id="readAllBtn">Mark all read</button>
+    </div>
     <div id="empty">No messages yet. Send one below, or run this on a computer:<code id="example"></code></div>
     <ol id="list" aria-live="polite"></ol>
   </section>
@@ -151,23 +167,29 @@
   const $ = (id) => document.getElementById(id);
   const TOPIC = /^[-_A-Za-z0-9]{1,64}$/;
   const STORE = 'pocket-topics';
-  const state = { server: 'https://ntfy.sh', topics: [], current: null, passwords: Object.create(null) };
+  const state = { server: 'https://ntfy.sh', topics: [], current: null, passwords: Object.create(null), read: Object.create(null), limit: 10 };
+  const LIMITS = [10, 20, 50, 200];
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved) {
       if (typeof saved.server === 'string') state.server = saved.server;
+      if (LIMITS.includes(saved.limit)) state.limit = saved.limit;
       if (Array.isArray(saved.topics)) state.topics = saved.topics.filter((t) => TOPIC.test(t));
       state.current = state.topics.includes(saved.current) ? saved.current : state.topics[0] || null;
       for (const topic of state.topics) {
         const password = saved.passwords && saved.passwords[topic];
         if (typeof password === 'string') state.passwords[topic] = password;
+        const read = saved.read && saved.read[topic];
+        if (Array.isArray(read)) state.read[topic] = read.filter((id) => typeof id === 'string').slice(-500);
       }
     }
   } catch (e) { /* storage blocked or damaged: start empty */ }
 
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
-  const messages = new Map();
+  const inbox = new Map(); // topic -> Map(sequence id -> message)
+  let jump = true; // scroll to the newest message at the next chance
+  let newest = null; // id of the last message on screen
   let adding = !state.current;
   let source = null;
   let retry = null;
@@ -184,9 +206,10 @@
     clearTimeout(retry);
     if (source) source.close();
     source = null;
-    if (!state.current) return setStatus('', '');
+    if (!state.topics.length) return setStatus('', '');
     setStatus('wait', 'Connecting');
-    const es = new EventSource(`${state.server}/${state.current}/sse?since=all`);
+    // One connection for all topics, so unread counts update for every one of them.
+    const es = new EventSource(`${state.server}/${state.topics.join(',')}/sse?since=all`);
     source = es;
     es.onopen = () => { if (es === source) setStatus('live', 'Live'); };
     es.onmessage = (event) => {
@@ -247,7 +270,7 @@
   function unlock(m) {
     m.secret = null;
     if (!isEncrypted(m)) return;
-    const attempt = decrypt(state.current, state.passwords[state.current], m.message);
+    const attempt = decrypt(m.topic, state.passwords[m.topic], m.message);
     m.attempt = attempt;
     attempt.then((secret) => {
       if (m.attempt !== attempt) return;
@@ -260,10 +283,35 @@
     if (!frame) frame = requestAnimationFrame(render);
   }
 
+  function messagesFor(topic) {
+    if (!inbox.has(topic)) inbox.set(topic, new Map());
+    return inbox.get(topic);
+  }
+
+  const latest = (topic) => [...messagesFor(topic).values()].sort((a, b) => a.time - b.time).slice(-state.limit);
+  const isRead = (m) => (state.read[m.topic] || []).includes(m.id);
+
+  function markRead(topic, ids) {
+    if (!state.topics.includes(topic)) return;
+    const known = state.read[topic] || [];
+    const added = ids.filter((id) => !known.includes(id));
+    if (!added.length) return;
+    state.read[topic] = [...known, ...added].slice(-500);
+    save();
+    schedule();
+  }
+
   function receive(m) {
+    if (!state.topics.includes(m.topic)) return;
+    const messages = messagesFor(m.topic);
     const key = m.sequence_id || m.id;
-    if (m.event === 'message_delete') messages.delete(key);
-    else if (m.event === 'message') {
+    const old = messages.get(key);
+    if (m.event === 'message_delete') {
+      messages.delete(key);
+    } else if (m.event === 'message_clear') {
+      if (old) markRead(m.topic, [old.id]);
+    } else if (m.event === 'message') {
+      if (old && old.id === m.id) return; // replayed after a reconnect
       messages.set(key, m);
       unlock(m);
     } else return;
@@ -307,24 +355,53 @@
     meta.append(time);
     if (priority >= 4) meta.append(node('span', priority >= 5 ? 'Urgent' : 'High priority', `level-${priority >= 5 ? 5 : 4}`));
     if (encrypted && !secret.error) meta.append(node('span', 'Encrypted', 'sealed'));
-    if (!encrypted && state.passwords[state.current]) meta.append(node('span', 'Not encrypted', 'level-4'));
+    if (!encrypted && state.passwords[m.topic]) meta.append(node('span', 'Not encrypted', 'level-4'));
     const links = encrypted ? [] : [
       m.click && webLink(m.click, 'Open link'),
       m.attachment && webLink(m.attachment.url, `Open ${m.attachment.name || 'attachment'}`)
     ].filter(Boolean);
     meta.append(...links);
+    if (!isRead(m)) {
+      li.classList.add('unread');
+      meta.prepend(node('span', 'New', 'new-label'));
+      const button = node('button', 'Mark read', 'read-btn');
+      button.type = 'button';
+      button.onclick = () => markRead(m.topic, [m.id]);
+      meta.append(button);
+    }
     li.append(meta);
     return li;
   }
 
+  function updateBadges() {
+    for (const button of $('topics').querySelectorAll('button[data-topic]')) {
+      const topic = button.dataset.topic;
+      const count = latest(topic).filter((m) => !isRead(m)).length;
+      const badge = button.querySelector('.badge');
+      badge.hidden = !count;
+      badge.textContent = count > 99 ? '99+' : count || '';
+      button.setAttribute('aria-label', count ? `${topic}, ${count} unread` : topic);
+    }
+  }
+
   function render() {
+    cancelAnimationFrame(frame);
     frame = null;
+    updateBadges();
     const main = $('main');
     const atEnd = main.scrollHeight - main.scrollTop - main.clientHeight < 80;
-    const items = [...messages.values()].sort((a, b) => a.time - b.time).slice(-200);
+    const items = state.current ? latest(state.current) : [];
     $('list').replaceChildren(...items.map(row));
     $('empty').hidden = items.length > 0;
-    if (atEnd && !adding && $('keyForm').hidden) main.scrollTop = main.scrollHeight;
+    const unread = items.filter((m) => !isRead(m)).length;
+    $('unreadBar').hidden = !unread;
+    $('unreadText').textContent = `${unread} unread`;
+    if (adding || !$('keyForm').hidden) return;
+    // Always go to a newly arrived message. Otherwise stay put unless already at the end.
+    const last = items.length ? items[items.length - 1].id : null;
+    if (jump || last !== newest || atEnd) main.scrollTop = main.scrollHeight;
+    if (items.length) jump = false;
+    newest = last;
   }
 
   function show() {
@@ -332,6 +409,8 @@
     nav.replaceChildren(...state.topics.map((topic) => {
       const b = node('button', topic);
       b.type = 'button';
+      b.dataset.topic = topic;
+      b.append(node('span', '', 'badge'));
       b.setAttribute('aria-pressed', String(!adding && topic === state.current));
       b.onclick = () => open(topic);
       return b;
@@ -344,11 +423,13 @@
       nav.append(add);
     }
     nav.hidden = !state.topics.length;
+    updateBadges();
     $('setup').hidden = !adding;
     $('feed').hidden = adding;
     $('composer').hidden = adding;
     document.body.classList.toggle('reading', !adding);
     $('serverInput').value = state.server;
+    $('limitSelect').value = String(state.limit);
     if (state.current) {
       const host = state.server.replace(/^https:\/\//, '');
       const locked = Boolean(state.passwords[state.current]);
@@ -362,26 +443,33 @@
   }
 
   function clearMessages() {
-    messages.clear();
+    inbox.clear();
+    jump = true;
     render();
     $('sendError').textContent = '';
   }
 
+  function clearDraft() {
+    $('sendError').textContent = '';
+    $('titleInput').value = '';
+    $('messageInput').value = '';
+  }
+
   function open(topic) {
     const changed = topic !== state.current;
-    if (!state.topics.includes(topic)) state.topics.push(topic);
+    const added = !state.topics.includes(topic);
+    if (changed || adding) jump = true;
+    if (added) state.topics.push(topic);
     state.current = topic;
     adding = false;
     save();
     if (changed) {
       closeKeyForm();
-      clearMessages();
-      $('titleInput').value = '';
-      $('messageInput').value = '';
+      clearDraft();
     }
     show();
     render();
-    if (changed || !source) connect();
+    if (added || !source) connect();
   }
 
   $('addForm').onsubmit = (event) => {
@@ -421,7 +509,8 @@
     save();
     closeKeyForm();
     $('sendError').textContent = '';
-    messages.forEach(unlock);
+    jump = true;
+    messagesFor(state.current).forEach(unlock);
     show();
     render();
   }
@@ -490,13 +579,17 @@
   $('removeBtn').onclick = () => {
     if (!confirm(`Remove “${state.current}” from this app?`)) return;
     delete state.passwords[state.current];
+    delete state.read[state.current];
+    inbox.delete(state.current);
     closeKeyForm();
     state.topics = state.topics.filter((t) => t !== state.current);
     state.current = state.topics[0] || null;
     adding = !state.current;
+    jump = true;
     save();
-    clearMessages();
+    clearDraft();
     show();
+    render();
     connect();
   };
 
@@ -535,9 +628,14 @@
           : response.status === 401 || response.status === 403 ? 'This topic needs a login, which this app does not support.'
           : `Not sent. The server returned error ${response.status}.`;
         if (topic === state.current) $('sendError').textContent = reason;
-      } else if (topic === state.current) {
-        $('titleInput').value = '';
-        $('messageInput').value = '';
+      } else {
+        // Your own message does not count as unread.
+        const sent = await response.json().catch(() => null);
+        if (sent && sent.id) markRead(topic, [sent.id]);
+        if (topic === state.current) {
+          $('titleInput').value = '';
+          $('messageInput').value = '';
+        }
       }
     } catch (e) {
       if (topic === state.current) $('sendError').textContent = 'Not sent. Check your connection and try again.';
@@ -547,8 +645,22 @@
     }
   };
 
+  $('limitSelect').onchange = () => {
+    state.limit = Number($('limitSelect').value);
+    save();
+    jump = true;
+    render();
+  };
+
+  $('readAllBtn').onclick = () => markRead(state.current, latest(state.current).map((m) => m.id));
+
   // iOS suspends background apps, so reconnect when the app comes back.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) connect(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    jump = true;
+    render();
+    connect();
+  });
   window.addEventListener('online', connect);
 
   show();

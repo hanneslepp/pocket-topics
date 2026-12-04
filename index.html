@@ -54,16 +54,12 @@
   .error { margin: 0 0 8px; color: var(--danger); font-size: .9rem; }
   .error:empty { display: none; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  details { margin-top: 28px; }
-  summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
-  details button { margin-top: 10px; }
   .tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
   #keyForm { margin-bottom: 20px; }
   .sealed { color: var(--ok); font-weight: 600; }
   .tools button, .tools select { background: transparent; font-size: .875rem; }
   .tools select { min-height: 44px; padding: 0 10px; }
   #empty { margin: 32px 0; text-align: center; color: var(--muted); }
-  code { display: block; margin-top: 10px; padding: 10px; border-radius: 10px; background: var(--surface); color: var(--ink); font-size: .85rem; text-align: left; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
   ol { margin: 0; padding: 0; list-style: none; }
   /* The left edge shows priority; high and urgent also say so in words. */
   .msg { margin-bottom: 8px; padding: 10px 14px; background: var(--surface); border-left: 6px solid var(--accent); border-radius: 4px 16px 16px 4px; overflow-wrap: anywhere; }
@@ -80,13 +76,6 @@
   .meta a { color: var(--accent); padding: 6px 0; }
   .level-4 { color: var(--warn); font-weight: 600; }
   .level-5 { color: var(--danger); font-weight: 600; }
-  #composer { flex: none; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface); }
-  #composer input, #composer textarea { background: var(--bg); }
-  #composer input { margin-bottom: 8px; }
-  #composer .row { flex-wrap: nowrap; align-items: flex-end; }
-  #composer textarea { resize: none; max-height: 120px; }
-  /* While reading messages, the composer owns the bottom safe area. */
-  body.reading main { padding-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -101,27 +90,14 @@
     <form id="addForm" novalidate>
       <label for="topicInput">Topic name</label>
       <input id="topicInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="Type or paste a topic">
-      <p class="hint">On a public topic, anyone who knows the name can read and send messages. Pick one that is hard to guess.</p>
+      <p class="hint">Use the topic set in trade-admin (Settings → Notifications → GitHub). Its messages are public but encrypted: only the password makes them readable.</p>
       <p id="addError" class="error" role="alert"></p>
       <div class="row">
         <button class="primary">Subscribe</button>
         <button type="button" id="randomBtn">Make a random name</button>
       </div>
     </form>
-    <p class="hint">This app shows messages while it is open. It does not send notifications when closed. It is an unofficial reader for ntfy.</p>
-    <details>
-      <summary>Use a different server</summary>
-      <form id="serverForm" novalidate>
-        <label for="serverInput">Server address</label>
-        <input id="serverInput" type="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
-        <p class="hint">To read messages that trade-admin publishes to GitHub, use this site’s own address. They are checked every minute, and sending from here is off.</p>
-        <p id="serverNote" class="hint" role="status"></p>
-        <div class="row">
-          <button>Save server</button>
-          <button type="button" id="siteBtn">Use this site</button>
-        </div>
-      </form>
-    </details>
+    <p class="hint">This app shows the messages trade-admin publishes to this site. It checks every minute while it is open and does not send notifications when closed.</p>
   </section>
 
   <section id="feed" hidden>
@@ -132,38 +108,30 @@
         <option value="50">Latest 50</option>
         <option value="200">Latest 200</option>
       </select>
-      <button type="button" id="encryptBtn" aria-expanded="false" aria-controls="keyForm">Encryption: off</button>
+      <button type="button" id="encryptBtn" aria-expanded="false" aria-controls="keyForm">Password: not set</button>
       <button type="button" id="copyBtn">Copy topic name</button>
       <button type="button" id="removeBtn">Remove topic</button>
     </div>
     <form id="keyForm" novalidate hidden>
       <label for="keyInput">Encryption password for this topic</label>
       <input id="keyInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200">
-      <p class="hint">Use the same password wherever you read or send. It is saved on this device and is not sent to the server. If you lose it, encrypted messages cannot be read.</p>
+      <p class="hint">The same password as in trade-admin. It is saved on this device and never sent anywhere. If you lose it, the messages cannot be read.</p>
       <p id="keyError" class="error" role="alert"></p>
       <div class="row">
         <button class="primary">Save password</button>
         <button type="button" id="keyRandom">Make a random password</button>
-        <button type="button" id="keyOff">Turn off</button>
+        <button type="button" id="keyOff">Forget password</button>
       </div>
     </form>
     <div id="unreadBar" hidden>
       <span id="unreadText"></span>
       <button type="button" id="readAllBtn">Mark all read</button>
     </div>
-    <div id="empty"><span id="emptyText">No messages yet. Send one below, or run this on a computer:</span><code id="example"></code></div>
+    <div id="empty">No messages yet. trade-admin publishes them here; this page checks every minute.</div>
     <ol id="list" aria-live="polite"></ol>
   </section>
 </main>
 
-<form id="composer" hidden>
-  <input id="titleInput" aria-label="Title (optional)" placeholder="Title (optional)" maxlength="200">
-  <p id="sendError" class="error" role="alert"></p>
-  <div class="row">
-    <textarea id="messageInput" aria-label="Message" placeholder="Message" rows="1" maxlength="2000"></textarea>
-    <button class="primary" id="sendBtn">Send</button>
-  </div>
-</form>
 
 <script>
 (() => {
@@ -171,17 +139,14 @@
   const $ = (id) => document.getElementById(id);
   const TOPIC = /^[-_A-Za-z0-9]{1,64}$/;
   const STORE = 'pocket-topics';
-  const state = { server: 'https://ntfy.sh', topics: [], current: null, passwords: Object.create(null), read: Object.create(null), limit: 10 };
+  const state = { topics: [], current: null, passwords: Object.create(null), read: Object.create(null), limit: 10 };
   const LIMITS = [10, 20, 50, 200];
-  // This page's own address. As the server, it means: read messages/<topic>.json that trade-admin commits next to this page.
-  const SITE = new URL('.', location.href).href.replace(/\/+$/, '');
-  const fromSite = () => state.server === SITE;
+  // trade-admin commits messages/<topic>.json next to this page (GitHub Pages).
   const CHECK_MS = 60000;
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (saved) {
-      if (typeof saved.server === 'string') state.server = saved.server;
       if (LIMITS.includes(saved.limit)) state.limit = saved.limit;
       if (Array.isArray(saved.topics)) state.topics = saved.topics.filter((t) => TOPIC.test(t));
       state.current = state.topics.includes(saved.current) ? saved.current : state.topics[0] || null;
@@ -199,10 +164,9 @@
   let jump = true; // scroll to the newest message at the next chance
   let newest = null; // id of the last message on screen
   let adding = !state.current;
-  let source = null;
   let retry = null;
   let frame = null;
-  let checks = 0; // changes with every new connection, so answers to an older check are ignored
+  let checks = 0; // changes with every new check, so answers to an older one are ignored
 
   function setStatus(kind, text) {
     const el = $('status');
@@ -213,39 +177,17 @@
 
   function connect() {
     clearTimeout(retry);
-    if (source) source.close();
-    source = null;
     const run = ++checks;
     if (!state.topics.length) return setStatus('', '');
-    if (fromSite()) {
-      if ($('status').dataset.state !== 'live') setStatus('wait', 'Loading');
-      return check(run);
-    }
-    setStatus('wait', 'Connecting');
-    // One connection for all topics, so unread counts update for every one of them.
-    const es = new EventSource(`${state.server}/${state.topics.join(',')}/sse?since=all`);
-    source = es;
-    es.onopen = () => { if (es === source) setStatus('live', 'Live'); };
-    es.onmessage = (event) => {
-      if (es !== source) return;
-      try { receive(JSON.parse(event.data)); } catch (e) { /* ignore unreadable lines */ }
-    };
-    es.onerror = () => {
-      if (es !== source) return;
-      if (es.readyState === EventSource.CLOSED) {
-        setStatus('off', 'Can’t connect. Retrying soon');
-        retry = setTimeout(connect, 15000);
-      } else {
-        setStatus('wait', 'Reconnecting');
-      }
-    };
+    if ($('status').dataset.state !== 'live') setStatus('wait', 'Loading');
+    check(run);
   }
 
-  // GitHub Pages: messages/<topic>.json holds the latest messages in ntfy's format. A missing file means no messages yet.
+  // messages/<topic>.json holds the latest messages, newest last. A missing file means no messages yet.
   async function check(run) {
     try {
       const lists = await Promise.all(state.topics.map(async (topic) => {
-        const response = await fetch(`${SITE}/messages/${topic}.json?t=${Date.now()}`, { cache: 'no-store' });
+        const response = await fetch(new URL(`messages/${topic}.json?t=${Date.now()}`, location.href), { cache: 'no-store' });
         if (response.status === 404) return [];
         if (!response.ok) throw new Error(String(response.status));
         const list = await response.json();
@@ -263,7 +205,7 @@
     }
   }
 
-  // Encrypted body: "enc1:" + base64(12-byte IV + AES-256-GCM ciphertext of {"title","message"}).
+  // Encrypted message: "enc1:" + base64(12-byte IV + AES-256-GCM ciphertext of {"title","message"}).
   // The key comes from the password with PBKDF2; the topic name is bound to each message.
   const PREFIX = 'enc1:';
   const keys = new Map();
@@ -276,17 +218,9 @@
       keys.set(id, crypto.subtle.importKey('raw', utf8(password), 'PBKDF2', false, ['deriveKey']).then((base) =>
         crypto.subtle.deriveKey(
           { name: 'PBKDF2', hash: 'SHA-256', salt: utf8(`pocket-topics:v1:${topic}`), iterations: 600000 },
-          base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])));
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])));
     }
     return keys.get(id);
-  }
-
-  async function encrypt(topic, password, content) {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const key = await deriveKey(topic, password);
-    const sealed = new Uint8Array(await crypto.subtle.encrypt(
-      { name: 'AES-GCM', iv, additionalData: utf8(topic) }, key, utf8(JSON.stringify(content))));
-    return PREFIX + btoa(Array.from([...iv, ...sealed], (b) => String.fromCharCode(b)).join(''));
   }
 
   async function decrypt(topic, password, text) {
@@ -373,7 +307,7 @@
     } catch (e) { return null; }
   }
 
-  // Message content comes from anyone who knows the topic, so it is only ever set as text.
+  // Message content is only ever set as text, never as HTML.
   function row(m) {
     const li = node('li', '', 'msg');
     const priority = m.priority || 3;
@@ -460,41 +394,10 @@
     }
     nav.hidden = !state.topics.length;
     updateBadges();
-    // Reading from this site is read-only: the composer would need a GitHub token on this device.
-    const composing = !adding && !fromSite();
     $('setup').hidden = !adding;
     $('feed').hidden = adding;
-    $('composer').hidden = !composing;
-    document.body.classList.toggle('reading', composing);
-    $('serverInput').value = state.server;
     $('limitSelect').value = String(state.limit);
-    if (state.current) {
-      const host = state.server.replace(/^https:\/\//, '');
-      const locked = Boolean(state.passwords[state.current]);
-      const custom = state.server === 'https://ntfy.sh' ? '' : ` --server ${state.server}`;
-      $('emptyText').textContent = fromSite()
-        ? 'No messages yet. trade-admin publishes them here; this page checks every minute.'
-        : 'No messages yet. Send one below, or run this on a computer:';
-      $('example').hidden = fromSite();
-      $('example').textContent = locked
-        ? `python3 send_encrypted.py ${state.current} "Hello"${custom}`
-        : `curl -d "Hello" ${host}/${state.current}`;
-      $('encryptBtn').textContent = locked ? 'Encryption: on' : 'Encryption: off';
-      $('messageInput').placeholder = locked ? 'Encrypted message' : 'Message';
-    }
-  }
-
-  function clearMessages() {
-    inbox.clear();
-    jump = true;
-    render();
-    $('sendError').textContent = '';
-  }
-
-  function clearDraft() {
-    $('sendError').textContent = '';
-    $('titleInput').value = '';
-    $('messageInput').value = '';
+    if (state.current) $('encryptBtn').textContent = state.passwords[state.current] ? 'Password: set' : 'Password: not set';
   }
 
   function open(topic) {
@@ -505,13 +408,10 @@
     state.current = topic;
     adding = false;
     save();
-    if (changed) {
-      closeKeyForm();
-      clearDraft();
-    }
+    if (changed) closeKeyForm();
     show();
     render();
-    if (added || (!source && !fromSite())) connect();
+    if (added) connect();
   }
 
   $('addForm').onsubmit = (event) => {
@@ -550,7 +450,6 @@
     else delete state.passwords[state.current];
     save();
     closeKeyForm();
-    $('sendError').textContent = '';
     jump = true;
     messagesFor(state.current).forEach(unlock);
     show();
@@ -589,29 +488,6 @@
     $('addError').textContent = '';
   };
 
-  $('siteBtn').onclick = () => {
-    $('serverInput').value = SITE;
-    $('serverNote').textContent = '';
-  };
-
-  $('serverForm').onsubmit = (event) => {
-    event.preventDefault();
-    const note = $('serverNote');
-    let url;
-    try { url = new URL($('serverInput').value.trim()); } catch (e) { url = null; }
-    const allowed = url && (url.protocol === 'https:' || (url.protocol === 'http:' && location.protocol !== 'https:'));
-    if (!allowed) {
-      note.textContent = 'Not saved. Enter a full address that starts with https://';
-      return;
-    }
-    state.server = (url.origin + url.pathname).replace(/\/index\.html$/, '').replace(/\/+$/, '');
-    save();
-    clearMessages();
-    show();
-    connect();
-    note.textContent = fromSite() ? 'Server saved. Messages are read from this site.' : 'Server saved.';
-  };
-
   $('copyBtn').onclick = async () => {
     const button = $('copyBtn');
     try {
@@ -634,63 +510,9 @@
     adding = !state.current;
     jump = true;
     save();
-    clearDraft();
     show();
     render();
     connect();
-  };
-
-  $('composer').onsubmit = async (event) => {
-    event.preventDefault();
-    if (fromSite()) return;
-    const message = $('messageInput').value.trim();
-    if (!message) return;
-    const topic = state.current;
-    const password = state.passwords[topic];
-    const title = $('titleInput').value.trim();
-    const button = $('sendBtn');
-    button.disabled = true;
-    button.textContent = 'Sending';
-    $('sendError').textContent = '';
-    try {
-      const payload = { topic, message };
-      if (password) {
-        // If encryption fails, stop here: never fall back to sending readable text.
-        try {
-          payload.message = await encrypt(topic, password, { title, message });
-        } catch (e) {
-          $('sendError').textContent = 'Not sent. This browser could not encrypt the message.';
-          return;
-        }
-        if (payload.message.length > 4096) {
-          $('sendError').textContent = 'Not sent. The message is too long to send encrypted.';
-          return;
-        }
-      } else if (title) {
-        payload.title = title;
-      }
-      // A plain string body keeps this a simple cross-origin request.
-      const response = await fetch(`${state.server}/`, { method: 'POST', body: JSON.stringify(payload) });
-      if (!response.ok) {
-        const reason = response.status === 429 ? 'The server is limiting how often you can send. Wait, then try again.'
-          : response.status === 401 || response.status === 403 ? 'This topic needs a login, which this app does not support.'
-          : `Not sent. The server returned error ${response.status}.`;
-        if (topic === state.current) $('sendError').textContent = reason;
-      } else {
-        // Your own message does not count as unread.
-        const sent = await response.json().catch(() => null);
-        if (sent && sent.id) markRead(topic, [sent.id]);
-        if (topic === state.current) {
-          $('titleInput').value = '';
-          $('messageInput').value = '';
-        }
-      }
-    } catch (e) {
-      if (topic === state.current) $('sendError').textContent = 'Not sent. Check your connection and try again.';
-    } finally {
-      button.disabled = false;
-      button.textContent = 'Send';
-    }
   };
 
   $('limitSelect').onchange = () => {
@@ -702,7 +524,7 @@
 
   $('readAllBtn').onclick = () => markRead(state.current, latest(state.current).map((m) => m.id));
 
-  // iOS suspends background apps, so reconnect when the app comes back.
+  // iOS suspends background apps, so check again when the app comes back.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;
     jump = true;

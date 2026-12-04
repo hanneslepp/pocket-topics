@@ -90,14 +90,14 @@
     <form id="addForm" novalidate>
       <label for="topicInput">Topic name</label>
       <input id="topicInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="64" placeholder="Type or paste a topic">
-      <p class="hint">Use the topic set in trade-admin (Settings → Notifications → GitHub). Its messages are public but encrypted: only the password makes them readable.</p>
+      <p class="hint">Messages are public but encrypted: only the password makes them readable.</p>
       <p id="addError" class="error" role="alert"></p>
       <div class="row">
         <button class="primary">Subscribe</button>
         <button type="button" id="randomBtn">Make a random name</button>
       </div>
     </form>
-    <p class="hint">This app shows the messages trade-admin publishes to this site. It checks every minute while it is open and does not send notifications when closed.</p>
+    <p class="hint">This app shows the messages published to this site. It checks every minute while it is open and does not send notifications when closed.</p>
   </section>
 
   <section id="feed" hidden>
@@ -115,7 +115,7 @@
     <form id="keyForm" novalidate hidden>
       <label for="keyInput">Encryption password for this topic</label>
       <input id="keyInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200">
-      <p class="hint">The same password as in trade-admin. It is saved on this device and never sent anywhere. If you lose it, the messages cannot be read.</p>
+      <p class="hint">It is saved on this device and never sent anywhere. If you lose it, the messages cannot be read.</p>
       <p id="keyError" class="error" role="alert"></p>
       <div class="row">
         <button class="primary">Save password</button>
@@ -127,7 +127,7 @@
       <span id="unreadText"></span>
       <button type="button" id="readAllBtn">Mark all read</button>
     </div>
-    <div id="empty">No messages yet. trade-admin publishes them here; this page checks every minute.</div>
+    <div id="empty">No messages yet. This page checks every minute.</div>
     <ol id="list" aria-live="polite"></ol>
   </section>
 </main>
@@ -141,7 +141,7 @@
   const STORE = 'pocket-topics';
   const state = { topics: [], current: null, passwords: Object.create(null), read: Object.create(null), limit: 10 };
   const LIMITS = [10, 20, 50, 200];
-  // trade-admin commits messages/<topic>.json next to this page (GitHub Pages).
+  // Messages are read from messages/<topic>.json next to this page.
   const CHECK_MS = 60000;
 
   try {
